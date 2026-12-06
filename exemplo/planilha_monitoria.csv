@@ -1,0 +1,42 @@
+﻿data_hora;atendente;equipe;processo;tipo;canal;minutos_resposta
+04/08/2025 08:01;Otávio Castro;Reputação 1;Atraso de envio e prazo de postagem;Dúvida;Chat;4
+04/08/2025 14:58;Otávio Castro;Reputação 1;Contestação de reclamação;Dúvida;Chamada;9
+04/08/2025 14:20;Bianca Farias;Reputação 1;Mediação de devolução;Dúvida;Chamada;9
+04/08/2025 19:32;Eduarda Castro;Reputação 1;Retenção de pagamento;Erro de procedimento;Chamada;7
+04/08/2025 11:54;Bianca Almeida;Reputação 1;Exclusão de avaliação negativa;Dúvida;Chat;15
+04/08/2025 18:36;Natália Sales;Reputação 2;Contestação de reclamação;Dúvida;Chat;2
+04/08/2025 11:22;Mariana Costa;Reputação 2;Exclusão de avaliação negativa;Dúvida;Chat;13
+04/08/2025 08:30;Mariana Costa;Reputação 2;Mediação de devolução;Dúvida;Chamada;5
+04/08/2025 16:18;Bianca Gomes;Reputação 2;Cálculo da reputação do vendedor;Dúvida;Chamada;8
+04/08/2025 08:12;Vinícius Freitas;Reputação 2;Exclusão de avaliação negativa;Dúvida;Chamada;10
+04/08/2025 08:19;Vinícius Freitas;Reputação 2;Atraso de envio e prazo de postagem;Dúvida;Chat;7
+04/08/2025 09:56;Vanessa Sales;Mediação;Contestação de reclamação;Dúvida;Chamada;4
+04/08/2025 14:33;Vanessa Sales;Mediação;Contestação de reclamação;Dúvida;Chat;9
+04/08/2025 13:10;Ana Sales;Mediação;Contestação de reclamação;Dúvida;Chat;6
+04/08/2025 14:21;Ana Sales;Mediação;Mediação de devolução;Dúvida;Chat;10
+04/08/2025 15:02;Ana Sales;Mediação;Contestação de reclamação;Dúvida;Chat;16
+04/08/2025 12:44;Renan Costa;Mediação;Atraso de envio e prazo de postagem;Dúvida;Chamada;3
+04/08/2025 18:33;Bianca Costa;Pós-venda;Cancelamento após faturamento;Dúvida;Chat;27
+04/08/2025 14:00;Bianca Costa;Pós-venda;Cancelamento após faturamento;Dúvida;Chat;7
+04/08/2025 13:24;Bianca Costa;Pós-venda;Cálculo da reputação do vendedor;Dúvida;Chat;7
+04/08/2025 14:45;Caio Farias;Pós-venda;Alteração de dados cadastrais;Dúvida;Chat;15
+04/08/2025 19:44;Letícia Gomes;Pós-venda;Contestação de reclamação;Dúvida;Chat;7
+04/08/2025 12:05;Letícia Gomes;Pós-venda;Cálculo da reputação do vendedor;Dúvida;Chat;4
+04/08/2025 14:56;Isabela Machado;Pós-venda;Atraso de envio e prazo de postagem;Dúvida;Chat;8
+04/08/2025 17:46;Isabela Machado;Pós-venda;Cancelamento após faturamento;Dúvida;Chat;6
+04/08/2025 15:37;Gabriela Castro;Pós-venda;Cancelamento após faturamento;Dúvida;Chat;19
+04/08/2025 08:11;Gabriela Castro;Pós-venda;Exclusão de avaliação negativa;Dúvida;Chat;5
+05/08/2025 14:01;Otávio Castro;Reputação 1;Exclusão de avaliação negativa;Dúvida;Chamada;23
+05/08/2025 12:15;Otávio Castro;Reputação 1;Retenção de pagamento;Dúvida;Chamada;5
+05/08/2025 10:39;Otávio Castro;Reputação 1;Contestação de reclamação;Dúvida;Chamada;13
+05/08/2025 12:05;Isabela Farias;Reputação 1;Exclusão de avaliação negativa;Erro de procedimento;Presencial;7
+05/08/2025 11:41;Bianca Farias;Reputação 1;Contestação de reclamação;Dúvida;Presencial;10
+05/08/2025 15:49;Eduarda Castro;Reputação 1;Exclusão de avaliação negativa;Dúvida;Chat;16
+05/08/2025 09:36;Ana Pinheiro;Reputação 1;Retenção de pagamento;Dúvida;Chat;11
+05/08/2025 15:56;Paula Machado;Reputação 1;Contestação de reclamação;Dúvida;Chat;11
+05/08/2025 10:45;Mariana Costa;Reputação 2;Exclusão de avaliação negativa;Erro de procedimento;Chamada;10
+05/08/2025 14:17;Mariana Costa;Reputação 2;Atraso de envio e prazo de postagem;Dúvida;Chat;13
+05/08/2025 13:32;Mariana Costa;Reputação 2;Exclusão de avaliação negativa;Dúvida;Chat;3
+05/08/2025 12:47;João Nogueira;Reputação 2;Exclusão de avaliação negativa;Erro de procedimento;Chat;21
+05/08/2025 17:53;Vanessa Sales;Mediação;Contestação de reclamação;Dúvida;Chamada;5
+31/02/2025 10:00;Linha com data errada;Mediação;Mediação de devolução;Dúvida;Chat;5

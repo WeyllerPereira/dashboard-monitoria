@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoria · dúvidas por equipe, atendente e processo</title>
+<style>
+  :root {
+    --fundo: #f4f2ee; --cartao: #ffffff; --tinta: #1c2230; --suave: #5f6676; --linha: #e3e0d9;
+    --duvida: #2f6f73; --erro: #c4552d; --alerta: #b4232a; --foco: #f0e7d3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); background: var(--fundo); }
+  header { padding: 28px 32px 18px; border-bottom: 1px solid var(--linha); background: var(--cartao); }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  .sub { color: var(--suave); margin-top: 4px; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-top: 18px; }
+  .filtros label { display: flex; flex-direction: column; font-size: 12px; color: var(--suave); gap: 4px; }
+  input, select, button { font: inherit; padding: 6px 10px; border: 1px solid var(--linha); border-radius: 6px; background: #fff; color: var(--tinta); }
+  button { cursor: pointer; }
+  button:hover { background: var(--fundo); }
+  .chip { display: none; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; background: var(--foco); font-size: 13px; }
+  .chip.on { display: inline-flex; }
+  .chip button { border: 0; background: transparent; padding: 0 2px; }
+  main { padding: 24px 32px 48px; display: grid; gap: 20px; grid-template-columns: repeat(12, 1fr); }
+  .kpis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--linha); border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; }
+  .kpi { background: var(--cartao); padding: 14px 18px; }
+  .kpi b { display: block; font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .kpi span { color: var(--suave); font-size: 12px; }
+  section { background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 18px 20px; min-width: 0; }
+  section h2 { margin: 0 0 2px; font-size: 15px; }
+  section p.nota { margin: 0 0 12px; color: var(--suave); font-size: 12px; }
+  .c7 { grid-column: span 7; } .c5 { grid-column: span 5; } .c12 { grid-column: 1 / -1; } .c6 { grid-column: span 6; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--tinta); }
+  svg .s { fill: var(--suave); font-size: 11px; }
+  .linha-proc { cursor: pointer; }
+  .linha-proc:hover rect.fundo { fill: var(--fundo); }
+  .legenda { display: flex; gap: 14px; font-size: 12px; color: var(--suave); margin-bottom: 8px; }
+  .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--linha); }
+  th { font-size: 12px; color: var(--suave); font-weight: 500; }
+  td.n, th.n { text-align: right; }
+  .mapa td { text-align: center; font-size: 13px; }
+  .mapa td:first-child { text-align: left; }
+  .mapa small { display: block; font-size: 10px; color: var(--suave); }
+  .acoes { list-style: none; margin: 0; padding: 0; }
+  .acoes li { padding: 10px 0 10px 14px; border-bottom: 1px solid var(--linha); position: relative; }
+  .acoes li::before { content: ""; position: absolute; left: 0; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--suave); }
+  .acoes li.p1::before { background: var(--alerta); }
+  .acoes li.p2::before { background: var(--erro); }
+  .acoes b { display: block; font-weight: 600; }
+  .acoes span { color: var(--suave); font-size: 13px; }
+  .tag { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--foco); color: var(--tinta); margin-left: 4px; }
+  .vazio { color: var(--suave); padding: 12px 0; }
+  @media (max-width: 960px) {
+    header, main { padding-left: 16px; padding-right: 16px; }
+    .c7, .c5, .c6 { grid-column: 1 / -1; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Monitoria: onde estão as dúvidas</h1>
+  <div class="sub" id="sub"></div>
+  <div class="filtros">
+    <label>Início <input type="date" id="f-inicio"></label>
+    <label>Fim <input type="date" id="f-fim"></label>
+    <label>Equipe <select id="f-equipe"></select></label>
+    <span class="chip" id="f-processo"><span></span><button title="Tirar filtro de processo">✕</button></span>
+    <button id="f-limpar">Limpar filtros</button>
+  </div>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="c7">
+    <h2>Processos que mais geram dúvida</h2>
+    <p class="nota">Clique num processo para filtrar o painel inteiro por ele.</p>
+    <div class="legenda"><span><i style="background:var(--duvida)"></i>dúvida</span><span><i style="background:var(--erro)"></i>já chegou como erro</span></div>
+    <div id="g-processos"></div>
+  </section>
+
+  <section class="c5">
+    <h2>Atendentes em relação à própria equipe</h2>
+    <p class="nota">Barra: registros do atendente. Traço: média da equipe. Em vermelho: <span id="txt-indice"></span> ou mais da média.</p>
+    <div id="g-atendentes"></div>
+  </section>
+
+  <section class="c12">
+    <h2>Peso de cada processo em cada equipe</h2>
+    <p class="nota">Número: registros. Cor mais forte: o processo pesa mais naquela equipe do que no geral (1,0x = igual à média).</p>
+    <div id="g-mapa"></div>
+  </section>
+
+  <section class="c6">
+    <h2>Semana a semana</h2>
+    <p class="nota">Registros por semana (segunda a sábado).</p>
+    <div class="legenda"><span><i style="background:var(--duvida)"></i>total</span><span><i style="background:var(--erro)"></i>erros</span></div>
+    <div id="g-semanas"></div>
+  </section>
+
+  <section class="c6">
+    <h2>Mesma dúvida repetida</h2>
+    <p class="nota" id="txt-reinc"></p>
+    <div id="g-reinc"></div>
+  </section>
+
+  <section class="c12">
+    <h2>Ações sugeridas</h2>
+    <p class="nota">Calculadas sobre o período completo, na ordem de prioridade.</p>
+    <ul class="acoes" id="acoes"></ul>
+  </section>
+</main>
+
+<script type="application/json" id="dados">__DADOS__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("dados").textContent);
+const F = { inicio: D.inicio, fim: D.fim, equipe: -1, processo: -1 };
+const NS = "http://www.w3.org/2000/svg";
+const nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const $ = (id) => document.getElementById(id);
+
+function s(tag, attrs, texto) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+function h(tag, attrs, filhos) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) k === "text" ? (e.textContent = attrs[k]) : e.setAttribute(k, attrs[k]);
+  for (const f of filhos || []) e.append(f);
+  return e;
+}
+const br = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+function somaDias(iso, n) {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function segunda(iso) {
+  const d = new Date(iso + "T00:00:00Z");
+  return somaDias(iso, -((d.getUTCDay() + 6) % 7));
+}
+function corta(t, n) { return t.length > n ? t.slice(0, n - 1) + "…" : t; }
+
+function filtrados() {
+  return D.registros.filter((r) =>
+    (!F.inicio || r[0] >= F.inicio) && (!F.fim || r[0] <= F.fim) &&
+    (F.equipe < 0 || D.atendentes[r[1]].e === F.equipe) &&
+    (F.processo < 0 || r[2] === F.processo));
+}
+
+function kpis(R) {
+  const erros = R.filter((r) => r[3]).length;
+  const tempos = R.map((r) => r[4]).filter((m) => m !== null).sort((a, b) => a - b);
+  const mediana = tempos.length ? tempos[Math.floor((tempos.length - 1) / 2)] : null;
+  const pend = R.length - tempos.length;
+  const atend = new Set(R.map((r) => r[1])).size, dias = new Set(R.map((r) => r[0])).size;
+  const itens = [
+    [nf.format(R.length), "registros no período"],
+    [R.length ? nf.format(100 * erros / R.length) + "%" : "–", "já chegaram como erro"],
+    [mediana === null ? "–" : mediana + " min", "mediana até a resposta"],
+    [nf.format(pend), "sem resposta"],
+    [atend && dias ? nf.format(R.length / (atend * dias)) : "–", "por atendente por dia"],
+  ];
+  $("kpis").replaceChildren(...itens.map(([v, t]) => h("div", { class: "kpi" }, [h("b", { text: v }), h("span", { text: t })])));
+}
+
+function graficoProcessos(R) {
+  const cont = D.processos.map((p, i) => ({ i, nome: p.n, total: 0, erros: 0 }));
+  for (const r of R) { cont[r[2]].total++; cont[r[2]].erros += r[3]; }
+  const linhas = cont.filter((c) => c.total).sort((a, b) => b.total - a.total);
+  if (!linhas.length) return $("g-processos").replaceChildren(h("div", { class: "vazio", text: "Nada no filtro atual." }));
+  const max = linhas[0].total, total = linhas.reduce((a, c) => a + c.total, 0);
+  const W = 680, x0 = 250, larg = 300, alt = 28;
+  const g = s("svg", { viewBox: `0 0 ${W} ${linhas.length * alt + 4}`, role: "img", "aria-label": "Registros por processo" });
+  let acum = 0;
+  linhas.forEach((c, k) => {
+    acum += c.total;
+    const y = k * alt, grupo = s("g", { class: "linha-proc" });
+    grupo.append(s("rect", { class: "fundo", x: 0, y, width: W, height: alt, fill: c.i === F.processo ? "#f0e7d3" : "transparent" }));
+    grupo.append(s("text", { x: 0, y: y + 18 }, corta(c.nome, 36)));
+    const wd = larg * (c.total - c.erros) / max, we = larg * c.erros / max;
+    grupo.append(s("rect", { x: x0, y: y + 6, width: Math.max(wd, 0), height: 16, fill: "var(--duvida)", rx: 2 }));
+    grupo.append(s("rect", { x: x0 + wd, y: y + 6, width: Math.max(we, 0), height: 16, fill: "var(--erro)", rx: 2 }));
+    grupo.append(s("text", { x: x0 + wd + we + 6, y: y + 18 }, String(c.total)));
+    grupo.append(s("text", { x: W, y: y + 18, "text-anchor": "end", class: "s" }, nf.format(100 * acum / total) + "% acum."));
+    grupo.append(s("title", {}, `${c.nome}: ${c.total} registros, ${c.erros} erros`));
+    grupo.addEventListener("click", () => { F.processo = F.processo === c.i ? -1 : c.i; atualizar(); });
+    g.append(grupo);
+  });
+  $("g-processos").replaceChildren(g);
+}
+
+function graficoAtendentes(R) {
+  const tot = new Array(D.atendentes.length).fill(0);
+  for (const r of R) tot[r[1]]++;
+  const somaEq = {}, qtdEq = {};
+  D.atendentes.forEach((a, i) => {
+    if (F.equipe >= 0 && a.e !== F.equipe) return;
+    somaEq[a.e] = (somaEq[a.e] || 0) + tot[i];
+    qtdEq[a.e] = (qtdEq[a.e] || 0) + 1;
+  });
+  const linhas = D.atendentes.map((a, i) => {
+    const media = qtdEq[a.e] ? somaEq[a.e] / qtdEq[a.e] : 0;
+    return { a, total: tot[i], media, indice: media ? tot[i] / media : 0 };
+  }).filter((l) => l.total && (F.equipe < 0 || l.a.e === F.equipe))
+    .sort((x, y) => y.indice - x.indice).slice(0, 12);
+  if (!linhas.length) return $("g-atendentes").replaceChildren(h("div", { class: "vazio", text: "Nada no filtro atual." }));
+  const max = Math.max(...linhas.map((l) => Math.max(l.total, l.media)));
+  const W = 460, x0 = 190, larg = 210, alt = 30;
+  const g = s("svg", { viewBox: `0 0 ${W} ${linhas.length * alt + 4}`, role: "img", "aria-label": "Atendentes contra a média da equipe" });
+  linhas.forEach((l, k) => {
+    const y = k * alt, alto = l.indice >= D.regras.indice_atendente;
+    g.append(s("text", { x: 0, y: y + 14 }, corta(l.a.n, 24) + (l.a.nov ? "  · novato" : "")));
+    g.append(s("text", { x: 0, y: y + 27, class: "s" }, D.equipes[l.a.e]));
+    g.append(s("rect", { x: x0, y: y + 7, width: larg * l.total / max, height: 14, rx: 2, fill: alto ? "var(--alerta)" : "#9aa3b2" }));
+    const xm = x0 + larg * l.media / max;
+    g.append(s("line", { x1: xm, x2: xm, y1: y + 3, y2: y + 25, stroke: "var(--tinta)", "stroke-width": 2 }));
+    g.append(s("text", { x: W, y: y + 18, "text-anchor": "end" }, nf.format(l.indice) + "x"));
+    g.append(s("title", {}, `${l.a.n}: ${l.total} registros; média da equipe ${nf.format(l.media)}`));
+  });
+  $("g-atendentes").replaceChildren(g);
+}
+
+function mapaCalor(R) {
+  const nE = D.equipes.length, nP = D.processos.length;
+  const m = Array.from({ length: nP }, () => new Array(nE).fill(0));
+  const porE = new Array(nE).fill(0), porP = new Array(nP).fill(0);
+  for (const r of R) { const e = D.atendentes[r[1]].e; m[r[2]][e]++; porE[e]++; porP[r[2]]++; }
+  const total = R.length;
+  const equipes = D.equipes.map((n, i) => i).filter((i) => porE[i]);
+  const procs = D.processos.map((p, i) => i).filter((i) => porP[i]).sort((a, b) => porP[b] - porP[a]);
+  if (!total) return $("g-mapa").replaceChildren(h("div", { class: "vazio", text: "Nada no filtro atual." }));
+  const cab = h("tr", {}, [h("th", { text: "Processo" }), ...equipes.map((e) => h("th", { class: "n", text: D.equipes[e] }))]);
+  const corpo = procs.map((p) => h("tr", {}, [
+    h("td", { text: D.processos[p].n }),
+    ...equipes.map((e) => {
+      const v = m[p][e];
+      const peso = v ? (v / porE[e]) / (porP[p] / total) : 0;
+      const forca = Math.max(0, Math.min(1, (peso - 1) / 1.5));
+      const td = h("td", {}, [document.createTextNode(String(v)), h("small", { text: v ? nf.format(peso) + "x" : "" })]);
+      td.style.background = peso > 1 ? `rgba(196, 85, 45, ${0.08 + 0.55 * forca})` : "transparent";
+      td.title = `${D.equipes[e]} · ${D.processos[p].n}: ${v} registros, ${nf.format(peso)}x a média`;
+      return td;
+    }),
+  ]));
+  $("g-mapa").replaceChildren(h("table", { class: "mapa" }, [h("thead", {}, [cab]), h("tbody", {}, corpo)]));
+}
+
+function graficoSemanas(R) {
+  const sem = {};
+  for (const r of R) { const k = segunda(r[0]); (sem[k] ||= [0, 0]); sem[k][0]++; sem[k][1] += r[3]; }
+  const chaves = Object.keys(sem).sort();
+  if (!chaves.length) return $("g-semanas").replaceChildren(h("div", { class: "vazio", text: "Nada no filtro atual." }));
+  const W = 560, H = 220, m = { e: 36, d: 24, t: 10, b: 26 };
+  const max = Math.max(...chaves.map((k) => sem[k][0])) * 1.1;
+  const x = (i) => m.e + (chaves.length === 1 ? 0 : i * (W - m.e - m.d) / (chaves.length - 1));
+  const y = (v) => H - m.b - v * (H - m.t - m.b) / max;
+  const g = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Registros por semana" });
+  for (let k = 0; k <= 4; k++) {
+    const v = Math.round(max * k / 4);
+    g.append(s("line", { x1: m.e, x2: W - m.d, y1: y(v), y2: y(v), stroke: "var(--linha)" }));
+    g.append(s("text", { x: m.e - 6, y: y(v) + 4, "text-anchor": "end", class: "s" }, String(v)));
+  }
+  const pts = (j) => chaves.map((k, i) => `${x(i)},${y(sem[k][j])}`).join(" ");
+  g.append(s("polygon", { points: `${x(0)},${y(0)} ${pts(0)} ${x(chaves.length - 1)},${y(0)}`, fill: "var(--duvida)", opacity: 0.15 }));
+  g.append(s("polyline", { points: pts(0), fill: "none", stroke: "var(--duvida)", "stroke-width": 2 }));
+  g.append(s("polyline", { points: pts(1), fill: "none", stroke: "var(--erro)", "stroke-width": 2 }));
+  const passo = Math.ceil(chaves.length / 7);
+  chaves.forEach((k, i) => {
+    if (i % passo === 0) g.append(s("text", { x: x(i), y: H - 6, "text-anchor": "middle", class: "s" }, br(k)));
+    const c = s("circle", { cx: x(i), cy: y(sem[k][0]), r: 3, fill: "var(--duvida)" });
+    c.append(s("title", {}, `Semana de ${br(k)}: ${sem[k][0]} registros, ${sem[k][1]} erros`));
+    g.append(c);
+  });
+  $("g-semanas").replaceChildren(g);
+}
+
+function reincidencias(R) {
+  const { reincidencia_janela: jan, reincidencia_minimo: min } = D.regras;
+  const fim = R.length ? R[R.length - 1][0] : null;
+  $("txt-reinc").textContent = `Mesmo atendente, mesmo processo, ${min} vezes ou mais nos últimos ${jan} dias do filtro.`;
+  if (!fim) return $("g-reinc").replaceChildren(h("div", { class: "vazio", text: "Nada no filtro atual." }));
+  const ini = somaDias(fim, -(jan - 1)), grupos = {};
+  for (const r of R) {
+    if (r[0] < ini) continue;
+    const k = r[1] + "|" + r[2];
+    (grupos[k] ||= { a: r[1], p: r[2], n: 0, e: 0, ult: r[0] });
+    grupos[k].n++; grupos[k].e += r[3]; grupos[k].ult = r[0];
+  }
+  const linhas = Object.values(grupos).filter((g) => g.n >= min).sort((a, b) => b.n - a.n || b.e - a.e).slice(0, 10);
+  if (!linhas.length) return $("g-reinc").replaceChildren(h("div", { class: "vazio", text: "Nenhuma repetição no filtro atual." }));
+  const cab = h("tr", {}, ["Atendente", "Processo", "Vezes", "Erros", "Última"].map((t, i) => h("th", { class: i > 1 ? "n" : "", text: t })));
+  const corpo = linhas.map((l) => h("tr", {}, [
+    h("td", { text: D.atendentes[l.a].n }), h("td", { text: D.processos[l.p].n }),
+    h("td", { class: "n", text: l.n }), h("td", { class: "n", text: l.e }), h("td", { class: "n", text: br(l.ult) }),
+  ]));
+  $("g-reinc").replaceChildren(h("table", {}, [h("thead", {}, [cab]), h("tbody", {}, corpo)]));
+}
+
+function acoes() {
+  if (!D.acoes.length) return $("acoes").replaceChildren(h("li", { class: "vazio", text: "Nenhuma ação: tudo dentro do esperado." }));
+  $("acoes").replaceChildren(...D.acoes.map((a) => h("li", { class: "p" + a.prioridade }, [h("b", { text: a.titulo }), h("span", { text: a.detalhe })])));
+}
+
+function atualizar() {
+  const R = filtrados();
+  const chip = $("f-processo");
+  chip.classList.toggle("on", F.processo >= 0);
+  chip.firstElementChild.textContent = F.processo >= 0 ? "Processo: " + D.processos[F.processo].n : "";
+  kpis(R); graficoProcessos(R); graficoAtendentes(R); mapaCalor(R); graficoSemanas(R); reincidencias(R);
+}
+
+function iniciar() {
+  $("sub").textContent = `De ${D.inicio.split("-").reverse().join("/")} a ${D.fim.split("-").reverse().join("/")} · ${D.equipes.length} equipes · ${D.atendentes.length} atendentes · gerado em ${D.gerado_em}`;
+  $("txt-indice").textContent = nf.format(D.regras.indice_atendente) + "x";
+  const sel = $("f-equipe");
+  sel.replaceChildren(h("option", { value: -1, text: "Todas" }), ...D.equipes.map((e, i) => h("option", { value: i, text: e })));
+  for (const [id, campo] of [["f-inicio", "inicio"], ["f-fim", "fim"]]) {
+    const inp = $(id);
+    inp.min = D.inicio; inp.max = D.fim; inp.value = F[campo];
+    inp.addEventListener("change", () => { F[campo] = inp.value || D[campo]; atualizar(); });
+  }
+  sel.addEventListener("change", () => { F.equipe = Number(sel.value); atualizar(); });
+  $("f-processo").querySelector("button").addEventListener("click", () => { F.processo = -1; atualizar(); });
+  $("f-limpar").addEventListener("click", () => {
+    Object.assign(F, { inicio: D.inicio, fim: D.fim, equipe: -1, processo: -1 });
+    $("f-inicio").value = D.inicio; $("f-fim").value = D.fim; sel.value = -1;
+    atualizar();
+  });
+  acoes();
+  atualizar();
+}
+iniciar();
+</script>
+</body>
+</html>

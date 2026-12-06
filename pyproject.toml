@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dashboard-monitoria"
+version = "1.0.0"
+description = "Registra as dúvidas que chegam à monitoria de um contact center, guarda em SQLite e gera um dashboard com onde treinar: por equipe, por atendente e por processo."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Francisco Weyller Pereira Maia" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+dashboard-monitoria = "dashboard_monitoria.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dashboard_monitoria = ["sql/*.sql", "modelo.html"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
